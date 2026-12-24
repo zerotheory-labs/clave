@@ -1,0 +1,24 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: clave-core-gpu
+nodes:
+  - role: control-plane
+    labels:
+      clave.io/role: hub-control-plane
+      clave.io/site: core-gpu
+  - role: worker
+    labels:
+      clave.io/site: core-gpu
+      clave.io/accelerator: nvidia-h200
+      clave.io/rack: gpu-rack-01
+      clave.io/cooling: liquid-100kw
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 18080
+        protocol: TCP
+      - containerPort: 30090
+        hostPort: 19090
+        protocol: TCP
+      - containerPort: 30300
+        hostPort: 13000
+        protocol: TCP

@@ -1,0 +1,28 @@
+apiVersion: clave.io/v1alpha1
+kind: CacheDisruptionBudget
+metadata:
+  name: smollm2-vllm-cdb
+  namespace: ai-serving
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vllm-decode
+  inferencePoolRef:
+    apiGroup: inference.networking.k8s.io
+    kind: InferencePool
+    name: smollm2-pool
+  telemetry:
+    driver: vllm
+    port: 8000
+    path: /metrics
+    kvPoolCapacity: 512Mi
+  policy:
+    maxColdEvictionData: 4Mi
+    availableLinkBandwidthGbps: 10
+    maxTransferBudget: 50ms
+    progressiveDrain:
+      markPodDrainingLabel: clave.io/draining
+      removePodLabelOnDrain: inference.networking.k8s.io/pool-member
+      sessionQuietPeriod: 10s
+      maxDrainDuration: 3m
+      onTimeout: Allow

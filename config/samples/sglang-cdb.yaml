@@ -1,0 +1,20 @@
+apiVersion: clave.io/v1alpha1
+kind: CacheDisruptionBudget
+metadata:
+  name: sglang-radix-cdb
+  namespace: ai-serving
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: sglang-worker
+  telemetry:
+    driver: sglang
+    port: 30000
+    path: /metrics
+    kvPoolCapacity: 80Gi
+  policy:
+    maxColdEvictionData: 8Gi
+    progressiveDrain:
+      markPodDrainingLabel: clave.io/draining
+      maxDrainDuration: 5m
+      onTimeout: Allow

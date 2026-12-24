@@ -1,0 +1,33 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/clave-io/clave-controller
+  tag: v0.1.0-alpha.1
+  pullPolicy: IfNotPresent
+
+# Empty string watches all namespaces cluster-wide
+watchNamespace: ""
+reconcileInterval: 2s
+
+leaderElection:
+  enabled: true
+  leaseName: clave-controller-leader
+
+webhook:
+  port: 8443
+  failurePolicy: Fail
+  certManager:
+    enabled: true
+
+metrics:
+  port: 8082
+  serviceMonitor:
+    enabled: false
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

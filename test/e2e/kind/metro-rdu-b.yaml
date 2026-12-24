@@ -1,0 +1,18 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: clave-metro-rdu-b
+nodes:
+  - role: control-plane
+    labels:
+      clave.io/site: metro-rdu-b
+  - role: worker
+    labels:
+      clave.io/site: metro-rdu-b
+      clave.io/accelerator: sambanova-sn50
+      clave.io/rack: rack-11
+      clave.io/cooling: air-20kw
+      clave.io/fiber-distance-km: "120"
+    extraPortMappings:
+      - containerPort: 30092
+        hostPort: 18092
+        protocol: TCP

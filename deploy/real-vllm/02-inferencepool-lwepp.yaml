@@ -1,0 +1,28 @@
+apiVersion: inference.networking.k8s.io/v1
+kind: InferencePool
+metadata:
+  name: smollm2-pool
+  namespace: ai-serving
+spec:
+  targetPorts:
+    - number: 8000
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vllm-decode
+      inference.networking.k8s.io/pool-member: active
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: smollm2-active-gateway
+  namespace: ai-serving
+spec:
+  type: NodePort
+  selector:
+    app.kubernetes.io/name: vllm-decode
+    inference.networking.k8s.io/pool-member: active
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+      nodePort: 30080

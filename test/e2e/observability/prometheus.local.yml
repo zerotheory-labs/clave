@@ -1,0 +1,17 @@
+global:
+  scrape_interval: 2s
+  evaluation_interval: 2s
+
+scrape_configs:
+  - job_name: dynamo-router
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+  - job_name: gpu-prefill
+    static_configs:
+      - targets: ["host.docker.internal:8090"]
+  - job_name: rdu-decode-pools
+    static_configs:
+      - targets: ["host.docker.internal:8091", "host.docker.internal:8092"]
+  - job_name: clave-webhook
+    static_configs:
+      - targets: ["host.docker.internal:8082"]

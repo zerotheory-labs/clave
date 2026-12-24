@@ -1,0 +1,246 @@
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: cachedisruptionbudgets.clave.io
+spec:
+  group: clave.io
+  names:
+    kind: CacheDisruptionBudget
+    listKind: CacheDisruptionBudgetList
+    plural: cachedisruptionbudgets
+    singular: cachedisruptionbudget
+    shortNames:
+      - cdb
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [selector, telemetry, policy]
+              properties:
+                selector:
+                  type: object
+                  properties:
+                    matchLabels:
+                      type: object
+                      additionalProperties:
+                        type: string
+                inferencePoolRef:
+                  type: object
+                  properties:
+                    apiGroup:
+                      type: string
+                    kind:
+                      type: string
+                    name:
+                      type: string
+                    namespace:
+                      type: string
+                telemetry:
+                  type: object
+                  required: [driver]
+                  properties:
+                    driver:
+                      type: string
+                      enum: [vllm, lmcache, lmcache-vllm, sglang, sambanova-rdu, custom]
+                    port:
+                      type: integer
+                    path:
+                      type: string
+                    kvPoolCapacity:
+                      type: string
+                    customMetrics:
+                      type: object
+                      properties:
+                        kvBytesGauge:
+                          type: string
+                        kvRatioGauge:
+                          type: string
+                        activeRequestsGauge:
+                          type: string
+                        queuedRequestsGauge:
+                          type: string
+                        byteMultiplier:
+                          type: number
+                policy:
+                  type: object
+                  properties:
+                    maxColdEvictionData:
+                      type: string
+                    availableLinkBandwidthGbps:
+                      type: number
+                    maxTransferBudget:
+                      type: string
+                    fiberDistanceKm:
+                      type: number
+                    topologyGuard:
+                      type: object
+                      properties:
+                        topologyLabelKey:
+                          type: string
+                        coeShardLabelKey:
+                          type: string
+                        maxConcurrentDrainsPerDomain:
+                          type: integer
+                        failFastOnHardwareFault:
+                          type: boolean
+                    karpenter:
+                      type: object
+                      properties:
+                        manageDoNotDisrupt:
+                          type: boolean
+                        spotEmergencyDrain:
+                          type: boolean
+                        spotGraceDuration:
+                          type: string
+                    progressiveDrain:
+                      type: object
+                      properties:
+                        markPodDrainingLabel:
+                          type: string
+                        removePodLabelOnDrain:
+                          type: string
+                        standbyDeploymentRef:
+                          type: object
+                          properties:
+                            name:
+                              type: string
+                            namespace:
+                              type: string
+                            minWarmReplicas:
+                              type: integer
+                        preWarmWebhookURL:
+                          type: string
+                        sessionQuietPeriod:
+                          type: string
+                        maxDrainDuration:
+                          type: string
+                        onTimeout:
+                          type: string
+                          enum: [Allow, Hold]
+            status:
+              type: object
+              properties:
+                matchedPods:
+                  type: integer
+                drainingPods:
+                  type: integer
+                totalPinnedKVBytes:
+                  type: integer
+                totalActiveRequests:
+                  type: integer
+                totalQueuedRequests:
+                  type: integer
+                evictionsAllowed:
+                  type: boolean
+                observedGeneration:
+                  type: integer
+                lastScrapedTime:
+                  type: string
+                message:
+                  type: string
+      additionalPrinterColumns:
+        - name: Driver
+          type: string
+          jsonPath: .spec.telemetry.driver
+        - name: Matched-Pods
+          type: integer
+          jsonPath: .status.matchedPods
+        - name: Pinned-KV-Bytes
+          type: integer
+          jsonPath: .status.totalPinnedKVBytes
+        - name: Active-Reqs
+          type: integer
+          jsonPath: .status.totalActiveRequests
+        - name: Evict-Allowed
+          type: boolean
+          jsonPath: .status.evictionsAllowed
+---
+apiVersion: apiextensions.k8s.io/v1
+kind: CustomResourceDefinition
+metadata:
+  name: nodedrainoperations.clave.io
+spec:
+  group: clave.io
+  names:
+    kind: NodeDrainOperation
+    listKind: NodeDrainOperationList
+    plural: nodedrainoperations
+    singular: nodedrainoperation
+    shortNames:
+      - ndo
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      storage: true
+      subresources:
+        status: {}
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [nodeName, budgetRef]
+              properties:
+                nodeName:
+                  type: string
+                budgetRef:
+                  type: string
+                triggerSource:
+                  type: string
+            status:
+              type: object
+              properties:
+                phase:
+                  type: string
+                evictionPermitted:
+                  type: boolean
+                spotEmergency:
+                  type: boolean
+                pinnedKVBytes:
+                  type: integer
+                activeRequests:
+                  type: integer
+                isolatedPods:
+                  type: array
+                  items:
+                    type: string
+                standbyPreWarmed:
+                  type: boolean
+                quietSince:
+                  type: string
+                startedAt:
+                  type: string
+                elapsedSeconds:
+                  type: number
+                message:
+                  type: string
+      additionalPrinterColumns:
+        - name: Node
+          type: string
+          jsonPath: .spec.nodeName
+        - name: Trigger
+          type: string
+          jsonPath: .spec.triggerSource
+        - name: Phase
+          type: string
+          jsonPath: .status.phase
+        - name: Evict-Permitted
+          type: boolean
+          jsonPath: .status.evictionPermitted
+        - name: Active-Reqs
+          type: integer
+          jsonPath: .status.activeRequests
+        - name: Elapsed-Sec
+          type: number
+          jsonPath: .status.elapsedSeconds

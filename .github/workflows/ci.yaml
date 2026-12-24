@@ -1,0 +1,23 @@
+name: Clave CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit-and-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Static Vet
+        run: make vet
+      - name: Unit Tests (Race Detector)
+        run: make test
+      - name: Production Build Verification
+        run: make build
+      - name: E2E Conformance Run (OpenMetrics + CacheDisruptionBudget)
+        run: make e2e-local

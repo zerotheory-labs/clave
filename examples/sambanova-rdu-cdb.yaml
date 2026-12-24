@@ -1,0 +1,34 @@
+apiVersion: clave.io/v1alpha1
+kind: CacheDisruptionBudget
+metadata:
+  name: sn40l-coe-enterprise-cdb
+  namespace: ai-serving
+spec:
+  selector:
+    matchLabels:
+      app: sambastack-rdu-decode
+  inferencePoolRef:
+    apiGroup: inference.networking.k8s.io
+    kind: InferencePool
+    name: sn40l-coe-pool
+  telemetry:
+    driver: sambanova-rdu
+    port: 9100
+    path: /metrics
+    kvPoolCapacity: 1536Gi
+  policy:
+    maxColdEvictionData: 8Gi
+    availableLinkBandwidthGbps: 400
+    maxTransferBudget: 500ms
+    topologyGuard:
+      topologyLabelKey: sambanova.ai/datascale-rack
+      coeShardLabelKey: sambanova.ai/coe-shard
+      maxConcurrentDrainsPerDomain: 1
+      failFastOnHardwareFault: true
+    progressiveDrain:
+      markPodDrainingLabel: clave.io/draining
+      removePodLabelOnDrain: inference.networking.k8s.io/pool-member
+      preWarmWebhookURL: http://sambastack-prewarmer.ai-serving.svc.cluster.local:8080/v1/prestage-ddr
+      sessionQuietPeriod: 20s
+      maxDrainDuration: 10m
+      onTimeout: Allow

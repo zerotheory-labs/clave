@@ -1,0 +1,5 @@
+bin/
+artifacts/
+.DS_Store
+*.out
+*.test

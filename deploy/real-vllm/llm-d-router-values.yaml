@@ -1,0 +1,29 @@
+router:
+  inferencePool:
+    create: true
+  modelServers:
+    matchLabels:
+      app.kubernetes.io/name: vllm-decode
+      inference.networking.k8s.io/pool-member: active
+    targetPorts:
+      - number: 8000
+        protocol: http
+  epp:
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
+  proxy:
+    service:
+      type: NodePort
+      nodePort: 30080
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi

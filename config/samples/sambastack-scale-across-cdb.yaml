@@ -1,0 +1,23 @@
+apiVersion: clave.io/v1alpha1
+kind: CacheDisruptionBudget
+metadata:
+  name: sambastack-rdu-decode-cdb
+  namespace: ai-serving
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rdu-decode
+  telemetry:
+    driver: lmcache-vllm
+    port: 8091
+    path: /metrics
+    kvPoolCapacity: 128Gi
+  policy:
+    maxColdEvictionData: 3Gi
+    availableLinkBandwidthGbps: 100
+    maxTransferBudget: 250ms
+    fiberDistanceKm: 100
+    progressiveDrain:
+      markPodDrainingLabel: clave.io/draining
+      maxDrainDuration: 5m
+      onTimeout: Hold

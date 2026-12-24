@@ -1,0 +1,15 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: clave-vllm-lab
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 18000
+        protocol: TCP
+  - role: worker
+    labels:
+      clave.io/node-slot: worker-a
+  - role: worker
+    labels:
+      clave.io/node-slot: worker-b
