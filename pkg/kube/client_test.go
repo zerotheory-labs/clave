@@ -114,4 +114,16 @@ func TestLeaseElectorAcquireStandbyAndFailover(t *testing.T) {
 	if err != nil || !ok || !podB.IsLeader() {
 		t.Fatalf("expected pod-b to take over expired lease, ok=%v err=%v", ok, err)
 	}
+
+	// Voluntary SIGTERM release by pod-b lets pod-a acquire immediately (1s later, without waiting 15s TTL)
+	if err := podB.Release(context.Background()); err != nil {
+		t.Fatalf("expected pod-b Release to succeed, got %v", err)
+	}
+	if podB.IsLeader() {
+		t.Fatal("expected pod-b IsLeader() == false after Release")
+	}
+	ok, err = podA.TryAcquireOrRenew(context.Background(), t0.Add(21*time.Second))
+	if err != nil || !ok || !podA.IsLeader() {
+		t.Fatalf("expected pod-a to acquire immediately after pod-b Release, ok=%v err=%v", ok, err)
+	}
 }

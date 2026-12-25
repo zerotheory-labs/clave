@@ -5,7 +5,7 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 BUNDLE_DIR="${ROOT_DIR}/deploy/real-vllm"
 CLUSTER_NAME="clave-vllm-lab"
 CTX="kind-${CLUSTER_NAME}"
-CONTROLLER_IMAGE="${CONTROLLER_IMAGE:-ghcr.io/clave-io/clave-controller:v0.1.0-alpha.1}"
+CONTROLLER_IMAGE="${CONTROLLER_IMAGE:-ghcr.io/zerotheory-labs/clave-controller:v0.1.0}"
 
 ARCH="$(uname -m)"
 if [[ "${ARCH}" == "arm64" || "${ARCH}" == "aarch64" ]]; then

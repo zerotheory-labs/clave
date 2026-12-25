@@ -3,7 +3,7 @@ name: clave
 description: KV-Cache-Aware Disruption Budgets and Predictive Node Draining for Kubernetes AI Inference
 type: application
 version: 0.1.0
-appVersion: "0.1.0-alpha.1"
+appVersion: "0.1.0"
 keywords:
   - kubernetes
   - llm

@@ -158,6 +158,9 @@ func main() {
 		<-ctx.Done()
 		shutCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
+		if elector != nil {
+			_ = elector.Release(shutCtx)
+		}
 		_ = srv.Shutdown(shutCtx)
 	}()
 

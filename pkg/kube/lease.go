@@ -154,6 +154,27 @@ func (l *LeaseElector) TryAcquireOrRenew(ctx context.Context, now time.Time) (bo
 	return false, nil
 }
 
+// Release voluntarily clears HolderIdentity when this replica is the active leader,
+// allowing a standby replica to acquire leadership immediately on SIGTERM without waiting for LeaseDuration expiry.
+func (l *LeaseElector) Release(ctx context.Context) error {
+	wasLeader := l.isLeader.Swap(false)
+	if !wasLeader || l.Client == nil {
+		return nil
+	}
+	itemPath := fmt.Sprintf("/apis/coordination.k8s.io/v1/namespaces/%s/leases/%s",
+		url.PathEscape(l.Namespace), url.PathEscape(l.Name))
+	var current Lease
+	if _, err := l.Client.doJSON(ctx, http.MethodGet, itemPath, "", nil, &current); err != nil {
+		return err
+	}
+	if current.Spec.HolderIdentity != l.Identity {
+		return nil
+	}
+	current.Spec.HolderIdentity = ""
+	_, err := l.Client.doJSON(ctx, http.MethodPut, itemPath, "application/json", current, nil)
+	return err
+}
+
 func (l *LeaseElector) Run(ctx context.Context) {
 	interval := l.RenewInterval
 	if interval <= 0 {
@@ -165,7 +186,9 @@ func (l *LeaseElector) Run(ctx context.Context) {
 	for {
 		select {
 		case <-ctx.Done():
-			l.isLeader.Store(false)
+			relCtx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			_ = l.Release(relCtx)
+			cancel()
 			return
 		case <-ticker.C:
 			_, _ = l.TryAcquireOrRenew(ctx, time.Now())

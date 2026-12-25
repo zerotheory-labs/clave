@@ -13,7 +13,7 @@ HELM ?= helm
 BIN_DIR := bin
 E2E_BIN_DIR := bin/e2e
 
-CONTROLLER_IMAGE ?= ghcr.io/clave-io/clave-controller:v0.1.0-alpha.1
+CONTROLLER_IMAGE ?= ghcr.io/zerotheory-labs/clave-controller:v0.1.0
 E2E_SIM_IMAGE ?= clave/e2e-sim:dev
 
 PROD_BINARIES := clave clave-controller
